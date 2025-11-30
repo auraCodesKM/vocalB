@@ -1,28 +1,32 @@
-# Voice Analysis Model
+# VocalWell.ai AI Voice Analysis Backend
 
-This is an AI-powered voice analysis model that can detect potential health conditions from voice recordings.
+Deployed on Hugging Face Spaces.
 
-## Features
+## Quick Deploy to Hugging Face
 
-- Real-time voice analysis
-- Generates detailed PDF reports
-- Provides risk level assessment
-- Easy-to-use web interface
+1. Create account at https://huggingface.co
+2. Create new Space (SDK: Docker)
+3. Clone this repo and push:
 
-## How to Use
+```bash
+git clone https://huggingface.co/spaces/YOUR_USERNAME/vocalwell-backend
+cd vocalwell-backend
+cp -r /path/to/your/back/* .
+git add .
+git commit -m "Deploy backend"
+git push
+```
 
-1. Record your voice using the microphone or upload an audio file
-2. Click "Analyze Voice"
-3. View the analysis result and download the detailed report
+## API Endpoint
 
-## Technical Details
+```
+POST /analyze
+```
 
-This model is based on TensorFlow and uses deep learning to analyze voice characteristics that may indicate certain health conditions. The model has been trained on a diverse dataset of voice recordings.
+## Local Development
 
-## Privacy
+```bash
+python app.py
+```
 
-All voice recordings are processed locally within the application and are not stored long-term.
-
-## License
-
-This project is for educational and research purposes only. It should not be used for medical diagnosis without professional medical consultation. 
+Server runs on http://localhost:7860

@@ -1,25 +1,29 @@
-FROM python:3.10-slim
+FROM python:3.9-slim
 
 WORKDIR /app
 
-# Copy requirements first to leverage Docker caching
+# Install system dependencies for audio processing
+RUN apt-get update && apt-get install -y \
+    libsndfile1 \
+    ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements and install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Add gradio for Hugging Face Spaces interface
-RUN pip install gradio
-
-# Copy the rest of the application
+# Copy application files
 COPY . .
 
 # Create necessary directories
-RUN mkdir -p ./temp ./plots ./reports ./data
+RUN mkdir -p temp plots reports data
 
-# Expose the port the app runs on (Spaces uses port 7860)
+# Expose port 7860 (Hugging Face Spaces default)
 EXPOSE 7860
 
 # Set environment variables
+ENV FLASK_APP=app.py
 ENV PORT=7860
 
-# Command to run the application
-CMD ["python", "huggingface_app.py"] 
+# Run the Flask app
+CMD ["python", "app.py"]
