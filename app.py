@@ -13,8 +13,18 @@ import json
 from datetime import datetime
 
 app = Flask(__name__)
-# Configure CORS to allow requests from your frontend domain
-CORS(app, resources={r"/*": {"origins": ["https://your-frontend-domain.com", "https://your-vercel-app-url.vercel.app", "http://localhost:3000"]}})
+# Configure CORS to allow requests from your frontend domains
+CORS(app, resources={
+    r"/*": {
+        "origins": [
+            "https://vocalwell.vercel.app",
+            "http://localhost:3000",
+            "http://127.0.0.1:3000"
+        ],
+        "methods": ["GET", "POST", "OPTIONS"],
+        "allow_headers": ["Content-Type", "Authorization"]
+    }
+})
 
 # Create necessary directories
 os.makedirs('./temp', exist_ok=True)
