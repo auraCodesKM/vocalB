@@ -32,8 +32,8 @@ os.makedirs('./plots', exist_ok=True)
 os.makedirs('./reports', exist_ok=True)
 os.makedirs('./data', exist_ok=True)
 
-@app.route('/audio', methods=['POST', 'GET'])
-def audio():
+@app.route('/analyze', methods=['POST', 'GET'])
+def analyze():
     if request.method == 'POST':
         try:
             if 'audio' not in request.files:
