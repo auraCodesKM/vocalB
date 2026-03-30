@@ -453,6 +453,27 @@ To add origins, update the `CORS` block in `app.py`.
 
 ---
 
+## Frontend — Live Screenshots
+
+The VocalWell.ai frontend is live at **[vocalwell.vercel.app](https://vocalwell.vercel.app)**
+
+<img src="screenshots/homepage.png" width="100%" alt="VocalWell.ai Homepage — Your Voice. Your Health."/>
+
+<table>
+<tr>
+<td align="center" width="50%">
+<img src="screenshots/features-page.png" width="100%" alt="Features Page"/>
+<br/><sub>Advanced Voice Analysis Technology</sub>
+</td>
+<td align="center" width="50%">
+<img src="screenshots/signin.png" width="100%" alt="Sign In — Google OAuth"/>
+<br/><sub>Secure Google OAuth Sign In</sub>
+</td>
+</tr>
+</table>
+
+---
+
 ## Related
 
 **Frontend** — [auraCodesKM/VocalF](https://github.com/auraCodesKM/VocalF)
