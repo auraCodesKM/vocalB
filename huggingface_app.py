@@ -20,7 +20,7 @@ def analyze_voice(audio):
         audio[1].save(temp_path)
         
         # Process audio using your existing model
-        predicted_class_label, risk_level, pdf_buffer = predict_with_interpretable_probabilities(temp_path)
+        predicted_class_label, risk_level, pdf_buffer, _plot_filename = predict_with_interpretable_probabilities(temp_path)
         
         # Create report path
         report_dir = './reports'
