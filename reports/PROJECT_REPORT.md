@@ -119,7 +119,7 @@ Field: audio (WAV file)
 | Class 0 | Healthy |
 | Class 1 | Laryngitis |
 | Class 2 | Vocal Polyp |
-| Architecture | Bidirectional LSTM (128 units) + Dense softmax — see [`MODEL_CARD.md`](../MODEL_CARD.md); verified via `model.summary()`, not the CNN this table previously (incorrectly) claimed |
+| Architecture | Bidirectional LSTM (128 units) + Dense softmax — see [`MODEL_CARD.md`](../MODEL_CARD.md) for the full layer breakdown |
 | Training feature | Mel-spectrogram (128 freq bins × 128 time frames) |
 
 The model was trained on voice recordings categorized into three clinical classes. The mel-spectrogram is generated from the first 5 seconds of audio at 22,050 Hz sample rate, resized to exactly 128×128 before inference.

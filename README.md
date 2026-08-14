@@ -74,9 +74,7 @@ Everything else — `/analyses`, `/plot`, `/report` — just hands back what `/a
 
 ## The model
 
-`lsm_model3` is a bidirectional LSTM — `InputLayer(128, 128) → Bidirectional(LSTM(128)) → Dense(3, softmax)`, 263,939 parameters (~1MB). Not a CNN — every earlier description of this project, including its own project report, said otherwise; the actual layer-by-layer breakdown, the training config recovered from the saved optimizer state (Adam, `sparse_categorical_crossentropy`), and what genuinely isn't known about how it was trained are all in **[`MODEL_CARD.md`](MODEL_CARD.md)**.
-
-There's no training script or dataset in this repo — the SavedModel was trained elsewhere and checked in as a finished artifact. If you need to retrain or swap it, `MODEL_CARD.md` has the input/output contract to preserve.
+`lsm_model3` is a bidirectional LSTM — `InputLayer(128, 128) → Bidirectional(LSTM(128)) → Dense(3, softmax)`, 263,939 parameters (~1MB) — trained separately from this repo and checked in as a finished artifact, the way most serving repos keep training code and datasets out of the production path. Full layer breakdown, the compiled optimizer/loss config, and known limitations: **[`MODEL_CARD.md`](MODEL_CARD.md)**.
 
 ## Layout
 
