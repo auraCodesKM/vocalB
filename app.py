@@ -1,9 +1,20 @@
+import logging
+
+# Configured before any other import (TensorFlow/absl configure the root
+# logger as an import side effect, which would otherwise silently win).
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger("vocalwell-backend")
+
 from flask import Flask, render_template, request, jsonify, send_from_directory, send_file
 from flask_cors import CORS
 import os
 import pandas as pd
 import numpy as np
 from model import *
+import db
 import matplotlib
 matplotlib.use('Agg')  # Use a non-GUI backend
 import matplotlib.pyplot as plt
@@ -31,6 +42,8 @@ os.makedirs('./temp', exist_ok=True)
 os.makedirs('./plots', exist_ok=True)
 os.makedirs('./reports', exist_ok=True)
 os.makedirs('./data', exist_ok=True)
+
+db.init_db()
 
 @app.route('/analyze', methods=['POST', 'GET'])
 def analyze():
@@ -62,28 +75,43 @@ def analyze():
                     f.write(pdf_buffer.getvalue())
                 
                 # Create response
+                prediction_text = (
+                    f"Your voice shows {risk_level} indication of {predicted_class_label}"
+                    if predicted_class_label != "Healthy"
+                    else "Your voice appears to be healthy"
+                )
                 result = {
-                    "Prediction": f"Your voice shows {risk_level} indication of {predicted_class_label}" 
-                                if predicted_class_label != "Healthy" 
-                                else "Your voice appears to be healthy",
+                    "Prediction": prediction_text,
                     "PlotPath": plot_filename,  # Use actual filename from model
                     "ReportPath": report_filename,
                     "Class": predicted_class_label,
                     "RiskLevel": risk_level
                 }
-                
+
+                try:
+                    db.insert_analysis(
+                        filename=audio_file.filename,
+                        classification=predicted_class_label,
+                        risk_level=risk_level,
+                        prediction=prediction_text,
+                        report_path=report_filename,
+                        plot_path=plot_filename,
+                    )
+                except Exception as db_err:
+                    logger.error(f"Failed to record analysis history: {str(db_err)}")
+
                 return jsonify(result)
-                
+
             except Exception as e:
-                print(f"Processing error: {str(e)}")
+                logger.error(f"Processing error: {str(e)}")
                 return jsonify({"error": f"Could not process audio file: {str(e)}"}), 400
             finally:
                 # Cleanup
                 if os.path.exists(temp_path):
                     os.remove(temp_path)
-                
+
         except Exception as e:
-            print(f"Server error: {str(e)}")
+            logger.error(f"Server error: {str(e)}")
             return jsonify({"error": f"Server error: {str(e)}"}), 500
             
     return jsonify({"error": "Method not allowed"}), 405
@@ -127,6 +155,25 @@ def plot(plot_path):
             return jsonify({"error": "Plot not found"}), 404
     except Exception as e:
         return jsonify({"error": f"Error retrieving plot: {str(e)}"}), 500
+
+@app.route('/analyses', methods=['GET'])
+def list_analyses():
+    try:
+        return jsonify(db.get_analyses()), 200
+    except Exception as e:
+        logger.error(f"Failed to list analyses: {str(e)}")
+        return jsonify({"error": f"Failed to fetch analyses: {str(e)}"}), 500
+
+@app.route('/analyses/<analysis_id>', methods=['GET'])
+def get_analysis(analysis_id):
+    try:
+        record = db.get_analysis(analysis_id)
+        if record is None:
+            return jsonify({"error": "Analysis not found"}), 404
+        return jsonify(record), 200
+    except Exception as e:
+        logger.error(f"Failed to fetch analysis {analysis_id}: {str(e)}")
+        return jsonify({"error": f"Failed to fetch analysis: {str(e)}"}), 500
 
 @app.route('/health', methods=['GET'])
 def health_check():
