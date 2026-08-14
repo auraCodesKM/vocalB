@@ -30,6 +30,9 @@
 # transformers>=4.21.0 
 
 # Core requirements
+# setuptools<81 is required: librosa 0.10.1 imports pkg_resources internally,
+# which setuptools>=81 no longer ships (deprecated, removed as of late 2025).
+setuptools<81
 Flask==3.0.3
 Flask_Cors==4.0.0
 librosa==0.10.1
