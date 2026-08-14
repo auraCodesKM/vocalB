@@ -25,5 +25,6 @@ EXPOSE 7860
 ENV FLASK_APP=app.py
 ENV PORT=7860
 
-# Run the Flask app
-CMD ["python", "app.py"]
+# Run the Flask app with Gunicorn (matches the Procfile's WSGI server;
+# a 120s timeout because TensorFlow inference on a cold start is slow)
+CMD ["gunicorn", "--bind", "0.0.0.0:7860", "--timeout", "120", "app:app"]

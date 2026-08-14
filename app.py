@@ -45,35 +45,47 @@ os.makedirs('./data', exist_ok=True)
 
 db.init_db()
 
+@app.route('/', methods=['GET'])
+def index():
+    return jsonify({
+        "status": "running",
+        "message": "VocalWell Backend is active",
+        "endpoints": {
+            "analyze": "/analyze (POST)",
+            "analyses": "/analyses (GET)",
+            "health": "/health (GET)"
+        }
+    }), 200
+
 @app.route('/analyze', methods=['POST', 'GET'])
 def analyze():
     if request.method == 'POST':
         try:
             if 'audio' not in request.files:
                 return jsonify({"error": "No audio file in request"}), 400
-                
+
             audio_file = request.files['audio']
             if audio_file.filename == '':
                 return jsonify({"error": "No file selected"}), 400
-            
+
             # Save uploaded file
             timestamp = int(time.time())
             temp_path = os.path.join('./temp', f'temp_{timestamp}.wav')
             audio_file.save(temp_path)
-            
+
             try:
                 # Process audio and get prediction - pass timestamp for consistent naming
                 predicted_class_label, risk_level, pdf_buffer, plot_filename = predict_with_interpretable_probabilities(temp_path, timestamp)
-                
+
                 if predicted_class_label is None:
                     raise ValueError("Prediction failed")
-                
+
                 # Save PDF report
                 report_filename = f'voice_analysis_report_{timestamp}.pdf'
                 report_path = os.path.join('./reports', report_filename)
                 with open(report_path, 'wb') as f:
                     f.write(pdf_buffer.getvalue())
-                
+
                 # Create response
                 prediction_text = (
                     f"Your voice shows {risk_level} indication of {predicted_class_label}"
@@ -113,7 +125,7 @@ def analyze():
         except Exception as e:
             logger.error(f"Server error: {str(e)}")
             return jsonify({"error": f"Server error: {str(e)}"}), 500
-            
+
     return jsonify({"error": "Method not allowed"}), 405
 
 @app.route('/report/<path:report_path>', methods=['GET'])
@@ -122,10 +134,10 @@ def get_report(report_path):
         report_file = os.path.join('./reports', report_path)
         if not os.path.exists(report_file):
             return jsonify({"error": "Report not found"}), 404
-            
+
         # Check if download is requested
         download = request.args.get('download', 'false').lower() == 'true'
-        
+
         if download:
             return send_file(
                 report_file,
@@ -140,7 +152,7 @@ def get_report(report_path):
                 mimetype='application/pdf',
                 as_attachment=False
             )
-            
+
     except Exception as e:
         return jsonify({"error": f"Error retrieving report: {str(e)}"}), 500
 
@@ -178,6 +190,10 @@ def get_analysis(analysis_id):
 @app.route('/health', methods=['GET'])
 def health_check():
     return jsonify({"status": "healthy"}), 200
+
+@app.route('/ping', methods=['GET'])
+def ping():
+    return jsonify({"status": "pong"}), 200
 
 # Add CORS headers
 @app.after_request

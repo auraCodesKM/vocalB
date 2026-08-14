@@ -48,3 +48,6 @@ temp/
 # Environment variables
 .env
 .env.local
+
+# Generated at runtime (already-committed sample reports/plots stay tracked)
+data/

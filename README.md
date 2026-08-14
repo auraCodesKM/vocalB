@@ -1,3 +1,13 @@
+---
+title: VocalWell Backend
+emoji: 🎙️
+colorFrom: blue
+colorTo: purple
+sdk: docker
+pinned: false
+app_port: 7860
+---
+
 # VocalWell Backend
 
 VocalWell's backend is a Flask REST API for automated voice pathology screening. It accepts a voice recording, extracts acoustic features using digital signal processing, runs a TensorFlow CNN classifier (Healthy, Laryngitis, Vocal Polyp), compiles a multi-page PDF report, and persists a record of every analysis in SQLite.
