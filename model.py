@@ -168,7 +168,7 @@ def generate_report(prediction_result, features):
     
     # First Page - Header with Logo
     # Create a table for the header
-    logo_path = "assets/echo_logo.png"  # Updated path
+    logo_path = "assets/vocalwell_logo.png"
     if os.path.exists(logo_path):
         img = Image(logo_path, width=1.5*inch, height=0.75*inch)
         header_data = [[img, Paragraph("VOICE PATHOLOGY MEDICAL REPORT", 
