@@ -1,6 +1,6 @@
 # VocalWell Backend
 
-A Flask API that turns a `.wav` recording into a voice-pathology screening result: acoustic feature extraction, a CNN classifier, a clinical-style PDF report, and a SQLite history of every analysis.
+A Flask API that turns a `.wav` recording into a voice-pathology screening result: acoustic feature extraction, an LSTM classifier, a clinical-style PDF report, and a SQLite history of every analysis.
 
 **Not a diagnostic device.** The model hasn't been clinically validated — treat the output as a screening signal, not medical advice.
 
@@ -8,7 +8,7 @@ A Flask API that turns a `.wav` recording into a voice-pathology screening resul
 
 1. **Upload** — `POST /analyze` receives a `.wav` over `multipart/form-data`.
 2. **Feature extraction** — `model.py` uses Librosa to pull F0 (YIN), Jitter, Shimmer, HNR, LPC formants, and 13 MFCCs, and builds the mel-spectrogram the model actually consumes.
-3. **Inference** — the mel-spectrogram goes into `lsm_model3`, a pre-trained TensorFlow CNN, loaded once at process start rather than per-request. Output is a 3-class softmax: Healthy / Laryngitis / Vocal Polyp.
+3. **Inference** — the mel-spectrogram goes into `lsm_model3`, a pre-trained bidirectional LSTM, loaded once at process start rather than per-request. Output is a 3-class softmax: Healthy / Laryngitis / Vocal Polyp. Full architecture and training details: [`MODEL_CARD.md`](MODEL_CARD.md).
 4. **Reporting** — ReportLab and Matplotlib turn the raw features and confidence scores into a 3-page PDF (waveform, spectrogram, formant chart) plus a standalone confidence bar chart.
 5. **Persist and respond** — the classification, risk level, and file paths are written to SQLite, and the same JSON goes back to the caller.
 
@@ -18,7 +18,7 @@ A Flask API that turns a `.wav` recording into a voice-pathology screening resul
 |---|---|
 | Framework | Flask + Flask-CORS |
 | Audio / DSP | Librosa |
-| Model | TensorFlow / Keras (`lsm_model3`, CNN) |
+| Model | TensorFlow / Keras (`lsm_model3`, bidirectional LSTM) |
 | Reporting | ReportLab, Matplotlib |
 | Storage | SQLite (stdlib `sqlite3`) |
 | Runtime | Docker, deployed on Hugging Face Spaces |
@@ -72,6 +72,12 @@ curl -X POST http://localhost:7860/analyze -F "audio=@your_voice.wav"
 
 Everything else — `/analyses`, `/plot`, `/report` — just hands back what `/analyze` already pointed at.
 
+## The model
+
+`lsm_model3` is a bidirectional LSTM — `InputLayer(128, 128) → Bidirectional(LSTM(128)) → Dense(3, softmax)`, 263,939 parameters (~1MB). Not a CNN — every earlier description of this project, including its own project report, said otherwise; the actual layer-by-layer breakdown, the training config recovered from the saved optimizer state (Adam, `sparse_categorical_crossentropy`), and what genuinely isn't known about how it was trained are all in **[`MODEL_CARD.md`](MODEL_CARD.md)**.
+
+There's no training script or dataset in this repo — the SavedModel was trained elsewhere and checked in as a finished artifact. If you need to retrain or swap it, `MODEL_CARD.md` has the input/output contract to preserve.
+
 ## Layout
 
 ```
@@ -79,15 +85,16 @@ vocalB/
 ├── app.py            Flask routes, CORS, logging, DB wiring
 ├── db.py             SQLite: init / insert / list / get
 ├── model.py          feature extraction, inference, PDF generation
+├── MODEL_CARD.md      architecture, training config, known issues
 ├── requirements.txt
 ├── Dockerfile
-├── Procfile           gunicorn, for Heroku/Render
+├── Procfile            gunicorn, for Heroku/Render
 ├── railway.toml
 ├── render.yaml
-├── assets/            logo used in the PDF header
-├── lsm_model3/         the trained CNN weights
-├── plots/               56 sample confidence charts, checked in for reference
-└── reports/              56 sample PDF reports, checked in for reference
+├── assets/             logo used in the PDF header
+├── lsm_model3/          the trained LSTM weights
+├── plots/                56 sample confidence charts, checked in for reference
+└── reports/               56 sample PDF reports, checked in for reference
 ```
 
 ## Why it's built this way

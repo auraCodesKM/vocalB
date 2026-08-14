@@ -10,7 +10,7 @@
 
 ## 1. Project Summary
 
-The vocalB backend is a Flask REST API that powers VocalWell.ai's voice pathology detection pipeline. It accepts WAV audio uploads, extracts clinical-grade acoustic features, runs inference through a pre-trained CNN model, and returns a JSON response containing the predicted condition, risk level, a confidence bar chart, and a downloadable 3-page clinical PDF report.
+The vocalB backend is a Flask REST API that powers VocalWell.ai's voice pathology detection pipeline. It accepts WAV audio uploads, extracts clinical-grade acoustic features, runs inference through a pre-trained bidirectional LSTM model, and returns a JSON response containing the predicted condition, risk level, a confidence bar chart, and a downloadable 3-page clinical PDF report.
 
 The system has processed **56 voice analysis sessions** in active deployment, with all reports and plots persisted for reference and download.
 
@@ -119,7 +119,7 @@ Field: audio (WAV file)
 | Class 0 | Healthy |
 | Class 1 | Laryngitis |
 | Class 2 | Vocal Polyp |
-| Architecture | CNN (Conv2D + MaxPooling + Dense) |
+| Architecture | Bidirectional LSTM (128 units) + Dense softmax — see [`MODEL_CARD.md`](../MODEL_CARD.md); verified via `model.summary()`, not the CNN this table previously (incorrectly) claimed |
 | Training feature | Mel-spectrogram (128 freq bins × 128 time frames) |
 
 The model was trained on voice recordings categorized into three clinical classes. The mel-spectrogram is generated from the first 5 seconds of audio at 22,050 Hz sample rate, resized to exactly 128×128 before inference.
