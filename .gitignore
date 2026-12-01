@@ -51,3 +51,6 @@ temp/
 
 # Generated at runtime (already-committed sample reports/plots stay tracked)
 data/
+
+# Test fixtures are tracked (via LFS)
+!tests/fixtures/*.wav

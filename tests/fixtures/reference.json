@@ -1,0 +1,32 @@
+{
+ "test1.wav": {
+  "svd_session": "1020",
+  "label": "Healthy",
+  "duration_s": 1.683,
+  "raw_probabilities": [
+   0.4356209933757782,
+   0.39075401425361633,
+   0.17362500727176666
+  ]
+ },
+ "test2.wav": {
+  "svd_session": "1047",
+  "label": "Laryngitis",
+  "duration_s": 1.726,
+  "raw_probabilities": [
+   0.5767040252685547,
+   0.21040700376033783,
+   0.21288900077342987
+  ]
+ },
+ "test3.wav": {
+  "svd_session": "1389",
+  "label": "Vocal Polyp",
+  "duration_s": 1.939,
+  "raw_probabilities": [
+   0.43519899249076843,
+   0.29583001136779785,
+   0.2689709961414337
+  ]
+ }
+}
