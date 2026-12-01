@@ -5,6 +5,9 @@
 - **Input:** 11 Praat voice measures of a sustained /a/ (listed in `models/model_meta.json` and `voice_features.py`).
 - **Output:** probabilities for `0: Healthy`, `1: Laryngitis`, `2: Vocal Polyp`. The class order is unchanged from the previous model.
 - **Calibration:** temperature scaling with T = 0.847, fitted on development out-of-fold predictions only.
+  - In CV it lowered expected calibration error (ECE) from 0.106 to 0.084.
+  - On the held-out test it did **not** help: ECE 0.123 raw vs 0.136 scaled.
+  - `RiskLevel` uses the scaled probability. Treat the probabilities as rough.
 - **Size:** 2.2 KB. It was pickled with scikit-learn 1.9.1, numpy 2.5.5 and joblib 1.6.0, and those exact versions are pinned in `requirements.txt`.
 
 It replaces `lsm_model3` (TensorFlow BiLSTM on a 128×128 mel-spectrogram). That model scored at chance on the training database and never predicted Laryngitis.
