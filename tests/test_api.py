@@ -117,6 +117,14 @@ def test_garbage_rejected(client):
     assert r.status_code == 400 and set(r.get_json()) == {"error"}
 
 
+def test_file_routes_reject_path_traversal(client):
+    # A file next to reports/ and plots/ must not be reachable through them
+    Path("secret.txt").write_text("do-not-serve")
+    for route in ("/report/..%2Fsecret.txt", "/report/../secret.txt", "/plot/..%2Fsecret.txt"):
+        r = client.get(route)
+        assert r.status_code == 404 and b"do-not-serve" not in r.data
+
+
 def test_missing_field_and_routes(client):
     assert client.post("/analyze", data={}, content_type="multipart/form-data").status_code == 400
     for route, code in (("/", 200), ("/health", 200), ("/ping", 200), ("/analyses", 200)):

@@ -7,13 +7,18 @@ logging.basicConfig(
 )
 logger = logging.getLogger("vocalwell-backend")
 
-from flask import Flask, request, jsonify, send_file
+from flask import Flask, request, jsonify, send_from_directory
+from werkzeug.exceptions import NotFound
 from flask_cors import CORS
 import os
 import uuid
 from model import predict_with_interpretable_probabilities
 import db
 import time
+
+# model.py writes outputs relative to the working directory; serve from the same places
+REPORTS_DIR = os.path.abspath('./reports')
+PLOTS_DIR = os.path.abspath('./plots')
 
 app = Flask(__name__)
 # Configure CORS to allow requests from your frontend domains
@@ -126,40 +131,27 @@ def analyze():
 @app.route('/report/<path:report_path>', methods=['GET'])
 def get_report(report_path):
     try:
-        report_file = os.path.join('./reports', report_path)
-        if not os.path.exists(report_file):
-            return jsonify({"error": "Report not found"}), 404
-
-        # Check if download is requested
+        # send_from_directory refuses paths that escape ./reports (e.g. "../app.py")
         download = request.args.get('download', 'false').lower() == 'true'
-
-        if download:
-            return send_file(
-                report_file,
-                mimetype='application/pdf',
-                as_attachment=True,
-                download_name='voice_analysis_report.pdf'
-            )
-        else:
-            # For viewing in browser
-            return send_file(
-                report_file,
-                mimetype='application/pdf',
-                as_attachment=False
-            )
-
+        return send_from_directory(
+            REPORTS_DIR,
+            report_path,
+            mimetype='application/pdf',
+            as_attachment=download,
+            download_name='voice_analysis_report.pdf' if download else None,
+        )
+    except NotFound:
+        return jsonify({"error": "Report not found"}), 404
     except Exception as e:
         return jsonify({"error": f"Error retrieving report: {str(e)}"}), 500
 
 @app.route('/plot/<path:plot_path>', methods=['GET'])
 def plot(plot_path):
     try:
-        # Ensure the plot path is within the plots directory
-        plot_file = os.path.join('./plots', plot_path)
-        if os.path.exists(plot_file):
-            return send_file(plot_file, mimetype='image/png')
-        else:
-            return jsonify({"error": "Plot not found"}), 404
+        # send_from_directory refuses paths that escape ./plots
+        return send_from_directory(PLOTS_DIR, plot_path, mimetype='image/png')
+    except NotFound:
+        return jsonify({"error": "Plot not found"}), 404
     except Exception as e:
         return jsonify({"error": f"Error retrieving plot: {str(e)}"}), 500
 
