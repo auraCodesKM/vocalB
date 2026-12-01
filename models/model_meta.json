@@ -1,0 +1,89 @@
+{
+ "model": "praat_only_lr: LogisticRegression(C=1, class_weight=balanced) on 11 Praat measures of a sustained /a/",
+ "classes": [
+  "Healthy",
+  "Laryngitis",
+  "Vocal Polyp"
+ ],
+ "feature_names": [
+  "f0_mean",
+  "f0_sd",
+  "jitter_local",
+  "jitter_rap",
+  "jitter_ppq5",
+  "shimmer_local",
+  "shimmer_localdb",
+  "shimmer_apq3",
+  "shimmer_apq5",
+  "hnr_db",
+  "voiced_frac"
+ ],
+ "temperature": 0.8470799493438954,
+ "sklearn_version": "1.9.1",
+ "trained_on": "SVD development speakers (694 sessions, 673 speakers)",
+ "held_out_test": "balanced accuracy 0.511 (95% CI 0.375-0.637), 169 speakers, single look",
+ "svd_class_medians": {
+  "Healthy": {
+   "f0_mean": 201.8124237060547,
+   "f0_sd": 1.659523367881775,
+   "jitter_local": 0.003567603649571538,
+   "jitter_rap": 0.0019202509429305792,
+   "jitter_ppq5": 0.0020882037933915854,
+   "shimmer_local": 0.024650175124406815,
+   "shimmer_localdb": 0.21600544452667236,
+   "shimmer_apq3": 0.01260910090059042,
+   "shimmer_apq5": 0.014768227003514767,
+   "hnr_db": 24.034679412841797,
+   "voiced_frac": 1.0
+  },
+  "Laryngitis": {
+   "f0_mean": 135.4404296875,
+   "f0_sd": 2.2207555770874023,
+   "jitter_local": 0.005476527847349644,
+   "jitter_rap": 0.0026904125697910786,
+   "jitter_ppq5": 0.0030293019954115152,
+   "shimmer_local": 0.03581852838397026,
+   "shimmer_localdb": 0.32033753395080566,
+   "shimmer_apq3": 0.018157267943024635,
+   "shimmer_apq5": 0.022063177078962326,
+   "hnr_db": 20.862266540527344,
+   "voiced_frac": 1.0
+  },
+  "Vocal Polyp": {
+   "f0_mean": 161.3599090576172,
+   "f0_sd": 2.1038730144500732,
+   "jitter_local": 0.0065425680950284,
+   "jitter_rap": 0.0033971709199249744,
+   "jitter_ppq5": 0.003765490837395191,
+   "shimmer_local": 0.04677608609199524,
+   "shimmer_localdb": 0.4116148054599762,
+   "shimmer_apq3": 0.025723852217197418,
+   "shimmer_apq5": 0.029542354866862297,
+   "hnr_db": 19.00442123413086,
+   "voiced_frac": 1.0
+  }
+ },
+ "svd_class_medians_note": "Medians over 868 SVD sessions (sustained /a/ at normal pitch); jitter/shimmer are fractions (x100 = %).",
+ "performance": {
+  "held_out_test": "169 speakers / 174 sessions never used for training or selection, evaluated once",
+  "balanced_accuracy_3class": 0.511,
+  "balanced_accuracy_3class_ci95": [
+   0.3748,
+   0.6369
+  ],
+  "recall": {
+   "Healthy": 0.717,
+   "Laryngitis": 0.481,
+   "Vocal Polyp": 0.333
+  },
+  "healthy_vs_pathological_balanced_accuracy": 0.699,
+  "healthy_vs_pathological_ci95": [
+   0.621,
+   0.7693
+  ],
+  "sensitivity_pathological": 0.861,
+  "specificity_pathological": 0.536,
+  "chance_balanced_accuracy": 0.333,
+  "original_model_same_speakers_balanced_accuracy": 0.383
+ }
+}
