@@ -1,59 +1,15 @@
-# #Intel
-# Flask==3.0.3
-# Flask_Cors==4.0.0
-# librosa==0.10.1
-# matplotlib==3.8.3
-# numpy==1.26.4
-# pandas==2.2.2
-# scikit_learn==1.4.1.post1
-# tensorflow==2.15.0
-# tensorflow_hub==0.16.0
-# # tensorflow_intel==2.15.0
-
-# MACOS SILICON
-# Flask==3.0.3
-# Flask_Cors==4.0.0
-# librosa==0.10.1
-# matplotlib==3.8.3
-# numpy>=1.21,<2.0  
-# pandas==2.2.2
-# scikit_learn==1.4.1.post1
-# tensorflow-macos==2.15.0
-# tensorflow-metal==1.1.0
-# tensorflow_hub==0.16.0
-# # scipy>=1.7.0
-# scipy>=1.10.0,<1.14.0
-# reportlab==4.1.0
-# shap==0.44.1
-# tensorflow-probability==0.23.0
-# transformers>=4.21.0
-# transformers>=4.21.0 
-
-# Core requirements — pin every transitive-prone version so pip resolver
-# doesn't drift to releases that dropped Python 3.9 / numpy<2 support
-# setuptools<81 is required: librosa 0.10.1 imports pkg_resources internally,
-# which setuptools>=81 no longer ships (deprecated, removed as of late 2025).
-setuptools<81
+# Inference + API. Python 3.12 (scikit-learn 1.9.1 needs >= 3.11).
+# scikit-learn, joblib and numpy are pinned to the exact versions that pickled models/praat11_lr.joblib.
 Flask==3.0.3
 Flask_Cors==4.0.0
-librosa==0.10.1
-matplotlib==3.8.3
-numpy==1.26.4
-pandas==2.2.2
-scikit_learn==1.4.1.post1
-# Cross-platform tensorflow
-tensorflow==2.15.0
-tensorflow_hub==0.16.0
-scipy==1.13.1
-reportlab==4.1.0
-shap==0.44.1
-tensorflow-probability==0.23.0
-# transformers 5.x dropped py3.9 + requires numpy>=2 -> resolver deadlock
-transformers==4.38.2
-huggingface_hub==0.20.3
-tokenizers==0.15.2
-
-# Deployment requirements
-gradio==4.19.2
-python-dotenv==1.0.1
 gunicorn==21.2.0
+numpy==2.5.5
+scikit-learn==1.9.1
+joblib==1.6.0
+praat-parselmouth==0.4.7
+matplotlib==3.11.2
+reportlab==5.1.3
+# upload.py (IPFS helper)
+requests
+python-dotenv==1.0.1
+# System dependency: ffmpeg (decodes .wav/.webm/.ogg/.m4a uploads), installed in the Dockerfile.

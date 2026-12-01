@@ -1,10 +1,9 @@
-FROM python:3.9-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install system dependencies for audio processing
-RUN apt-get update && apt-get install -y \
-    libsndfile1 \
+# System dependencies: ffmpeg decodes uploads (.wav, browser .webm/.ogg/.m4a) to PCM WAV
+RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
@@ -25,6 +24,5 @@ EXPOSE 7860
 ENV FLASK_APP=app.py
 ENV PORT=7860
 
-# Run the Flask app with Gunicorn (matches the Procfile's WSGI server;
-# a 120s timeout because TensorFlow inference on a cold start is slow)
+# Run the Flask app with Gunicorn (matches the Procfile's WSGI server).
 CMD ["gunicorn", "--bind", "0.0.0.0:7860", "--timeout", "120", "app:app"]
