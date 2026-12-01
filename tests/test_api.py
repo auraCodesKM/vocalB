@@ -125,6 +125,12 @@ def test_file_routes_reject_path_traversal(client):
         assert r.status_code == 404 and b"do-not-serve" not in r.data
 
 
+def test_same_second_requests_get_distinct_outputs(client):
+    a = post(client, FIX / "test1.wav").get_json()
+    b = post(client, FIX / "test1.wav").get_json()
+    assert a["ReportPath"] != b["ReportPath"] and a["PlotPath"] != b["PlotPath"]
+
+
 def test_missing_field_and_routes(client):
     assert client.post("/analyze", data={}, content_type="multipart/form-data").status_code == 400
     for route, code in (("/", 200), ("/health", 200), ("/ping", 200), ("/analyses", 200)):

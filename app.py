@@ -67,7 +67,8 @@ def analyze():
 
             # Save the upload under a unique name, keeping its extension (.wav uploads,
             # browser .webm/.ogg/.m4a recordings); model.py decodes every format with ffmpeg.
-            timestamp = int(time.time())
+            # Unique per request: two analyses in the same second must not overwrite each other's plot/report
+            timestamp = f"{int(time.time())}_{uuid.uuid4().hex[:8]}"
             ext = os.path.splitext(audio_file.filename)[1].lower()
             ext = ext if ext in ('.wav', '.webm', '.ogg', '.m4a', '.mp4', '.mp3', '.flac') else '.bin'
             temp_path = os.path.join('./temp', f'temp_{timestamp}_{uuid.uuid4().hex[:8]}{ext}')
