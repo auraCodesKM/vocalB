@@ -123,9 +123,10 @@ curl -X POST http://localhost:7860/analyze -F "audio=@aaah.wav"
 
 Docker: `docker build -t vocalwell-backend . && docker run -p 7860:7860 vocalwell-backend`
 
-Tests: `pip install -r requirements-dev.txt && python -m pytest tests -q` (13 tests: the `/analyze` contract on SVD
+Tests: `pip install -r requirements-dev.txt && python -m pytest tests -q` (15 tests: the `/analyze` contract on SVD
 clips and webm/ogg/m4a recordings, rejection of silence, short voice, clipping and non-audio input, prediction parity
-with the research pipeline, and the other routes).
+with the research pipeline, path-traversal attempts on `/report` and `/plot`, unique output names under concurrent
+requests, and the other routes).
 
 ## Endpoints
 
