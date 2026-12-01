@@ -49,8 +49,10 @@ temp/
 .env
 .env.local
 
-# Generated at runtime (already-committed sample reports/plots stay tracked)
+# Generated at runtime
 data/
+plots/
+reports/
 
 # Test fixtures are tracked (via LFS)
 !tests/fixtures/*.wav
