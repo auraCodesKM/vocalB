@@ -1,27 +1,19 @@
 import logging
 
-# Configured before any other import (TensorFlow/absl configure the root
-# logger as an import side effect, which would otherwise silently win).
+# Configured before any other import so library import side effects can't override it.
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger("vocalwell-backend")
 
-from flask import Flask, render_template, request, jsonify, send_from_directory, send_file
+from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 import os
-import pandas as pd
-import numpy as np
-from model import *
+import uuid
+from model import predict_with_interpretable_probabilities
 import db
-import matplotlib
-matplotlib.use('Agg')  # Use a non-GUI backend
-import matplotlib.pyplot as plt
 import time
-import librosa
-import json
-from datetime import datetime
 
 app = Flask(__name__)
 # Configure CORS to allow requests from your frontend domains
@@ -68,9 +60,12 @@ def analyze():
             if audio_file.filename == '':
                 return jsonify({"error": "No file selected"}), 400
 
-            # Save uploaded file
+            # Save the upload under a unique name, keeping its extension (.wav uploads,
+            # browser .webm/.ogg/.m4a recordings); model.py decodes every format with ffmpeg.
             timestamp = int(time.time())
-            temp_path = os.path.join('./temp', f'temp_{timestamp}.wav')
+            ext = os.path.splitext(audio_file.filename)[1].lower()
+            ext = ext if ext in ('.wav', '.webm', '.ogg', '.m4a', '.mp4', '.mp3', '.flac') else '.bin'
+            temp_path = os.path.join('./temp', f'temp_{timestamp}_{uuid.uuid4().hex[:8]}{ext}')
             audio_file.save(temp_path)
 
             try:
