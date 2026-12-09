@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/mark-dark.svg">
+  <img src="docs/brand/mark-light.svg" width="88" alt="VocalWell mark: a microphone">
+</picture>
+
 # VocalWell Backend
 
 **Flask API that screens a 3–5 second sustained "aaah" for laryngitis and vocal polyps: ffmpeg decoding, input
@@ -75,15 +80,7 @@ packages.
 
 ## How a request moves through it
 
-```
-POST /analyze (multipart "audio": .wav / .webm / .ogg / .m4a)
-  → ffmpeg decode → mono 16-bit PCM WAV
-  → validate: silence · clipping · sample rate · duration · voiced frames   ──✗──→ 400 {"error"}
-  → Praat: F0 · jitter ×3 · shimmer ×4 · HNR · voiced fraction  (11 features)
-  → imputer → scaler → logistic regression → temperature scaling
-  → RiskLevel (top-class probability > 0.8 high, > 0.6 moderate, else low)
-  → confidence chart (PNG) + 2-page PDF report → SQLite history → JSON
-```
+![VocalWell request flow: recording, ffmpeg decode, validation (or a 400 error), 11 Praat measures, logistic regression, temperature scaling, risk level, PDF report, SQLite history, JSON response.](docs/architecture.svg)
 
 ## Tech stack
 
