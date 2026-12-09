@@ -1,8 +1,8 @@
-"""Generate docs/architecture.svg as a hand-drawn, Excalidraw-style sketch: one POST /analyze request, from recording to response.
+"""Generate docs/architecture.svg: a hand-drawn diagram of how the system works.
 
-Laid out by hand; edit the coordinates below and rerun `python3 scripts/architecture_svg.py`.
-Needs fonttools (`pip install fonttools`). Text is drawn as outlines in Virgil, Excalidraw's
-handwriting font (SIL OFL, scripts/fonts/), so the SVG renders the same everywhere. Seeded, so reruns match.
+Edit NODES and EDGES below, then rerun this script. Needs fonttools (`pip install fonttools`).
+Text is drawn as outlines in Virgil, Excalidraw's handwriting font (SIL OFL, scripts/fonts/), so the
+SVG looks the same everywhere. Strokes are jittered with a fixed seed, so reruns match.
 """
 
 import math
@@ -12,53 +12,45 @@ from pathlib import Path
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-NAME = "VocalWell request flow"
-STROKE, FILL = "#2f9e44", "#8ce99a"  # Excalidraw palette: stroke and hachure fill
-W, H = 920, 412
-BW, BH = 176, 58
+TITLE = "VocalWell: one recording to a screening report"
+THEME = {"bg": "#0b1210", "ink": "#eef5f0", "muted": "#a8bdb0", "accent": "#8ce99a"}
+W, H = 1080, 700
+FOOTER = "A research prototype, not a diagnostic device. Tested once on 169 speakers held out from training."
 
-LANES = [  # (label, y of the rule above the lane)
-    ("Input · POST /analyze, 3–5 s sustained vowel", 0),
-    ("Model · evaluated once on 169 held-out speakers", 150),
-    ("Output", 300),
+NODES = [
+    {"kind": "box", "x": 40, "y": 130, "w": 190, "h": 96, "title": "Recording", "sub": ["3-5 s sustained 'aaah'", "wav, webm, ogg, m4a"]},
+    {"kind": "box", "x": 290, "y": 130, "w": 180, "h": 96, "title": "ffmpeg", "sub": ["mono 16-bit WAV"]},
+    {"kind": "box", "x": 530, "y": 130, "w": 200, "h": 96, "title": "Validate", "sub": ["silence, clipping,", "duration, voicing"], "accent": True},
+    {"kind": "box", "x": 820, "y": 130, "w": 200, "h": 96, "title": "400 error", "sub": ["a clear reason,", "no guess"]},
+    {"kind": "group", "x": 220, "y": 290, "w": 820, "h": 200, "title": "Model", "sub": ["fitted once"]},
+    {"kind": "box", "x": 820, "y": 380, "w": 200, "h": 86, "title": "Praat", "sub": ["11 voice measures"]},
+    {"kind": "box", "x": 530, "y": 380, "w": 200, "h": 86, "title": "Classifier", "sub": ["logistic regression"]},
+    {"kind": "box", "x": 240, "y": 380, "w": 200, "h": 86, "title": "Calibrate", "sub": ["temperature scaling"], "accent": True},
+    {"kind": "box", "x": 40, "y": 550, "w": 200, "h": 86, "title": "Risk level", "sub": ["> 0.8 high, > 0.6 mod."]},
+    {"kind": "box", "x": 300, "y": 550, "w": 200, "h": 86, "title": "PDF report", "sub": ["real jitter, shimmer"]},
+    {"kind": "box", "x": 560, "y": 550, "w": 200, "h": 86, "title": "History", "sub": ["SQLite"]},
+    {"kind": "box", "x": 820, "y": 550, "w": 200, "h": 86, "title": "JSON", "sub": ["class + probabilities"]},
 ]
 
-# id: (x, y, title, subtitle, style)
-BOXES = {
-    "audio": (40, 52, "Recording", "wav · webm · ogg · m4a", ""),
-    "decode": (260, 52, "ffmpeg decode", "mono 16-bit PCM", ""),
-    "validate": (480, 52, "Validate", "silence · clipping", "acc"),
-    "reject": (700, 52, "400 error", "no prediction made", ""),
-    "praat": (480, 202, "Praat measures", "F0 · jitter · shimmer", ""),
-    "model": (260, 202, "Classifier", "logistic regression", ""),
-    "temp": (40, 202, "Calibration", "temperature scaling", "acc"),
-    "risk": (40, 352, "Risk level", ">0.8 high · >0.6 mod.", ""),
-    "report": (260, 352, "Report", "chart + 2-page PDF", ""),
-    "history": (480, 352, "History", "SQLite", ""),
-    "json": (700, 352, "JSON response", "class · probabilities", ""),
-}
-
-# (points, label, label x, label y, anchor, accent)
-WIRES = [
-    ([(216, 81), (260, 81)], "", 0, 0, "middle", False),
-    ([(436, 81), (480, 81)], "", 0, 0, "middle", False),
-    ([(656, 81), (700, 81)], "fails", 678, 74, "middle", False),
-    ([(568, 110), (568, 202)], "11 measures", 576, 160, "start", True),
-    ([(480, 231), (436, 231)], "", 0, 0, "middle", False),
-    ([(260, 231), (216, 231)], "", 0, 0, "middle", False),
-    ([(128, 260), (128, 352)], "", 0, 0, "middle", False),
-    ([(216, 381), (260, 381)], "", 0, 0, "middle", False),
-    ([(436, 381), (480, 381)], "", 0, 0, "middle", False),
-    ([(656, 381), (700, 381)], "", 0, 0, "middle", False),
+EDGES = [
+    {"points": [(230, 178), (290, 178)]},
+    {"points": [(470, 178), (530, 178)]},
+    {"points": [(730, 178), (820, 178)], "label": "fails", "at": (775, 170)},
+    {"points": [(630, 226), (630, 260), (920, 260), (920, 380)], "label": "passes", "at": (775, 266), "accent": True},
+    {"points": [(820, 423), (730, 423)], "label": "11", "at": (775, 415)},
+    {"points": [(530, 423), (440, 423)]},
+    {"points": [(340, 466), (340, 520), (140, 520), (140, 550)], "label": "3 class probabilities", "at": (240, 526)},
+    {"points": [(240, 593), (300, 593)]},
+    {"points": [(500, 593), (560, 593)]},
+    {"points": [(760, 593), (820, 593)]},
 ]
 
 
 FONT = Path(__file__).resolve().parent / "fonts" / "Virgil.ttf"  # SIL OFL 1.1, see fonts/OFL.txt
-INK, MUTED, PAPER = "#1e1e1e", "#5c5f66", "#ffffff"
 
 
 class Hand:
-    """Virgil text drawn as outlines, so the SVG needs no font on the reader's machine."""
+    """Virgil text drawn as outlines: each glyph defined once, reused with <use>."""
 
     def __init__(self) -> None:
         font = TTFont(FONT)
@@ -71,25 +63,20 @@ class Hand:
     def width(self, text: str, size: float) -> float:
         return sum(self.hmtx[self.cmap[ord(c)]][0] for c in text) * size / self.upm
 
-    def path(self, text: str, x: float, y: float, size: float, fill: str, anchor: str = "start") -> str:
+    def text(self, text: str, x: float, y: float, size: float, fill: str, anchor: str = "middle") -> str:
         missing = [c for c in text if ord(c) not in self.cmap]
         assert not missing, f"Virgil has no glyph for {missing!r} in {text!r}"
-        if anchor == "middle":
-            x -= self.width(text, size) / 2
-        elif anchor == "end":
-            x -= self.width(text, size)
+        x -= {"start": 0, "middle": 0.5, "end": 1}[anchor] * self.width(text, size)
         s = size / self.upm
         uses, adv = [], 0
         for c in text:
             name = self.cmap[ord(c)]
             if c != " ":
-                gid = self.used.setdefault(name, f"g{len(self.used)}")
-                uses.append(f'<use href="#{gid}" x="{adv}"/>')
+                uses.append(f'<use href="#{self.used.setdefault(name, f"g{len(self.used)}")}" x="{adv}"/>')
             adv += self.hmtx[name][0]
         return f'<g fill="{fill}" transform="translate({x:.1f} {y:.1f}) scale({s:.5f} {-s:.5f})">{"".join(uses)}</g>'
 
     def defs(self) -> str:
-        """Each glyph once, in font units; text above reuses them."""
         out = []
         for name, gid in self.used.items():
             pen = SVGPathPen(self.glyphs, ntos=lambda v: str(round(v)))
@@ -98,81 +85,90 @@ class Hand:
         return f"<defs>{''.join(out)}</defs>"
 
 
-def stroke(x1: float, y1: float, x2: float, y2: float, rnd: random.Random, rough: float = 1.0) -> str:
-    """One rough.js-style stroke: a cubic that bows a little off the straight line."""
+def _stroke(x1: float, y1: float, x2: float, y2: float, rnd: random.Random, rough: float = 1.0) -> str:
+    """A rough.js-style stroke: a cubic that bows slightly off the straight line."""
     length = math.hypot(x2 - x1, y2 - y1)
-    off = min(1.6, length / 40) * rough
+    off = min(1.4, length / 40) * rough
     bow = rough * min(length, 300) / 200
 
     def j() -> float:
         return rnd.uniform(-off, off)
 
-    mx, my = bow * (y2 - y1) / max(length, 1), bow * (x1 - x2) / max(length, 1)
+    mx, my = bow * (y2 - y1) / max(length, 1) * 3, bow * (x1 - x2) / max(length, 1) * 3
     d = rnd.uniform(0.2, 0.4)
-    c1 = (x1 + (x2 - x1) * d + mx * 3 + j(), y1 + (y2 - y1) * d + my * 3 + j())
-    c2 = (x1 + (x2 - x1) * 2 * d + mx * 3 + j(), y1 + (y2 - y1) * 2 * d + my * 3 + j())
-    return (f"M{x1 + j():.1f} {y1 + j():.1f}C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} "
-            f"{x2 + j():.1f} {y2 + j():.1f}")
+    return (f"M{x1 + j():.1f} {y1 + j():.1f}C{x1 + (x2 - x1) * d + mx + j():.1f} {y1 + (y2 - y1) * d + my + j():.1f} "
+            f"{x1 + (x2 - x1) * 2 * d + mx + j():.1f} {y1 + (y2 - y1) * 2 * d + my + j():.1f} {x2 + j():.1f} {y2 + j():.1f}")
 
 
-def line(x1: float, y1: float, x2: float, y2: float, rnd: random.Random, color: str, width: float = 1.6,
-         dash: str = "") -> str:
-    """Two passes, like Excalidraw's default "artist" sloppiness."""
-    d = stroke(x1, y1, x2, y2, rnd) + stroke(x1, y1, x2, y2, rnd, 0.6)
-    da = f' stroke-dasharray="{dash}"' if dash else ""
-    return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round"{da}/>'
+def _path(d: str, color: str, width: float, dash: bool) -> str:
+    da = ' stroke-dasharray="6 6"' if dash else ""
+    return (f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" '
+            f'stroke-linejoin="round"{da}/>')
 
 
-def box(x: float, y: float, w: float, h: float, rnd: random.Random, color: str, fill: str, dash: str,
-        clip: str) -> list[str]:
+def rough_line(x1: float, y1: float, x2: float, y2: float, rnd: random.Random, color: str, width: float = 1.5,
+               dash: bool = False) -> str:
+    passes = 1 if dash else 2  # Excalidraw draws solid strokes twice
+    return _path("".join(_stroke(x1, y1, x2, y2, rnd, 1 - 0.4 * i) for i in range(passes)), color, width, dash)
+
+
+def rough_rect(x: float, y: float, w: float, h: float, rnd: random.Random, color: str, width: float = 1.8,
+               dash: bool = False, r: float = 10) -> str:
+    """Rounded rectangle drawn by hand: jittered corners, two passes unless dashed."""
     out = []
-    if fill:  # hachure at -41 degrees, Excalidraw's default fill
-        out.append(f'<clipPath id="{clip}"><rect x="{x + 2}" y="{y + 2}" width="{w - 4}" height="{h - 4}"/></clipPath>')
-        hatch = "".join(stroke(x + i, y + h + 4, x + i + h * 1.15, y - 4, rnd, 0.5) for i in range(-int(h * 1.15), int(w), 13))
-        out.append(f'<path d="{hatch}" clip-path="url(#{clip})" fill="none" stroke="{fill}" stroke-width="1.2" stroke-opacity="0.75"/>')
-    o = 3  # corners overshoot, as a hand-drawn rectangle does
-    for a, b in [((x - o, y), (x + w + o, y)), ((x + w, y - o), (x + w, y + h + o)),
-                 ((x + w + o, y + h), (x - o, y + h)), ((x, y + h + o), (x, y - o))]:
-        out.append(line(*a, *b, rnd, color, 1.8, dash))
-    return out
+    for i in range(1 if dash else 2):
+        j = lambda: rnd.uniform(-1.3, 1.3)  # noqa: E731
+        out.append(f"M{x + r + j():.1f} {y + j():.1f}L{x + w - r + j():.1f} {y + j():.1f}"
+                   f"Q{x + w + j():.1f} {y + j():.1f} {x + w + j():.1f} {y + r + j():.1f}"
+                   f"L{x + w + j():.1f} {y + h - r + j():.1f}Q{x + w + j():.1f} {y + h + j():.1f} {x + w - r + j():.1f} {y + h + j():.1f}"
+                   f"L{x + r + j():.1f} {y + h + j():.1f}Q{x + j():.1f} {y + h + j():.1f} {x + j():.1f} {y + h - r + j():.1f}"
+                   f"L{x + j():.1f} {y + r + j():.1f}Q{x + j():.1f} {y + j():.1f} {x + r + j() + i * 3:.1f} {y + j():.1f}")
+    return _path("".join(out), color, width, dash)
 
 
 def svg() -> str:
-    rnd = random.Random(7)
+    rnd = random.Random(11)
     hand = Hand()
-    h = max([H] + [y + BH + 26 for _, y, *_ in BOXES.values()] + [y + 22 for pts, *_ in WIRES for _, y in pts])
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" role="img" '
-           f'aria-label="{NAME}">', f'<rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>']
-    for _, y in LANES:
-        if y:
-            out.append(line(24, y, W - 24, y, rnd, "#c9ccd1", 1.2, "5 7"))
-    for i, (x, y, title, sub, style) in enumerate(BOXES.values()):
-        accent = style == "acc"
-        out += box(x, y, BW, BH, rnd, STROKE if accent else INK, FILL if accent else "", "7 6" if style == "dash" else "",
-                   f"h{i}")
-    for pts, label, lx, ly, anchor, acc in WIRES:
-        color = STROKE if acc else "#495057"
+    bg, ink, muted, accent = THEME["bg"], THEME["ink"], THEME["muted"], THEME["accent"]
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
+           f'aria-label="{TITLE}">', f'<rect width="{W}" height="{H}" fill="{bg}"/>']
+    out.append(hand.text(TITLE, 40, 62, 32, ink, "start"))
+    tw = hand.width(TITLE, 32)
+    out.append(rough_line(36, 80, 40 + tw + 70, 79, rnd, ink, 1.6))
+    for n in NODES:
+        kind, x, y, w, h = n["kind"], n["x"], n["y"], n["w"], n["h"]
+        color = accent if n.get("accent") else ink
+        title, sub = n.get("title", ""), n.get("sub", [])
+        if kind in ("box", "group"):
+            out.append(rough_rect(x, y, w, h, rnd, color, 1.8, (kind == "group" and not n.get("solid")) or n.get("dash", False)))
+            size, top = (24, y + 40) if kind == "group" else (21, y + h / 2 - 7 * len(sub) + (4 if sub else 7))
+            for line in [title] + sub:
+                assert hand.width(line, size) <= w - 16, f"too wide for its box: {line!r}"
+                out.append(hand.text(line, x + w / 2, top, size, color if line == title else muted))
+                top, size = top + (26 if line == title else 20), 15
+        elif kind == "text":  # free lines, centred
+            for i, line in enumerate(sub):
+                out.append(hand.text(line, x + w / 2, y + i * 24, 16, muted))
+    for e in EDGES:
+        color = accent if e.get("accent") else ink
+        pts = e["points"]
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            out.append(line(ax, ay, bx, by, rnd, color, 1.6))
-        (ax, ay), (bx, by) = pts[-2], pts[-1]
-        ang = math.atan2(by - ay, bx - ax)
-        for turn in (2.65, -2.65):  # arrowhead: two short strokes
-            out.append(line(bx, by, bx + 11 * math.cos(ang + turn), by + 11 * math.sin(ang + turn), rnd, color, 1.6))
-        if label:
-            w = hand.width(label, 14)
-            left = {"start": lx, "middle": lx - w / 2, "end": lx - w}[anchor]
-            out.append(f'<rect x="{left - 3:.1f}" y="{ly - 12}" width="{w + 6:.1f}" height="17" fill="{PAPER}"/>')
-            out.append(hand.path(label, lx, ly, 14, MUTED, anchor))
-    for label, y in LANES:
-        w = hand.width(label, 15)
-        out.append(f'<rect x="36" y="{y + 16}" width="{w + 8:.1f}" height="19" fill="{PAPER}"/>')
-        out.append(hand.path(label, 40, y + 30, 15, MUTED))
-    for x, y, title, sub, _ in BOXES.values():
-        ts = min(19.0, (BW - 22) / max(hand.width(title, 1), 1))
-        ss = min(14.5, (BW - 22) / max(hand.width(sub, 1), 1))
-        assert ts >= 14 and ss >= 11, f"text too long for its box: {title!r} / {sub!r}"
-        out.append(hand.path(title, x + 12, y + 25, ts, INK))
-        out.append(hand.path(sub, x + 12, y + 45, ss, MUTED))
+            out.append(rough_line(ax, ay, bx, by, rnd, color, 1.5, e.get("dash", False)))
+        ends = [(pts[-2], pts[-1])] + ([(pts[1], pts[0])] if e.get("both") else [])
+        for (ax, ay), (bx, by) in ends:
+            ang = math.atan2(by - ay, bx - ax)
+            for turn in (2.7, -2.7):
+                out.append(rough_line(bx, by, bx + 10 * math.cos(ang + turn), by + 10 * math.sin(ang + turn), rnd, color, 1.5))
+        if e.get("label"):
+            lx, ly = e["at"]
+            anchor = e.get("anchor", "middle")
+            wl = hand.width(e["label"], 15)
+            left = lx - {"start": 0, "middle": 0.5, "end": 1}[anchor] * wl
+            out.append(f'<rect x="{left - 4:.1f}" y="{ly - 13}" width="{wl + 8:.1f}" height="18" fill="{bg}"/>')
+            out.append(hand.text(e["label"], lx, ly, 15, muted, anchor))
+    if FOOTER:
+        assert hand.width(FOOTER, 15) <= W - 60, "footer too wide"
+        out.append(hand.text(FOOTER, W / 2, H - 26, 15, muted))
     out.append(hand.defs())
     out.append("</svg>")
     return "\n".join(out) + "\n"

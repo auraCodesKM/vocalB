@@ -80,7 +80,7 @@ packages.
 
 ## How a request moves through it
 
-![VocalWell request flow: recording, ffmpeg decode, validation (or a 400 error), 11 Praat measures, logistic regression, temperature scaling, risk level, PDF report, SQLite history, JSON response.](docs/architecture.svg)
+![VocalWell: recording, ffmpeg, validation (or a 400 error), then Praat measures, classifier and calibration, then risk level, PDF report, SQLite history and JSON.](docs/architecture.svg)
 
 ## Tech stack
 
